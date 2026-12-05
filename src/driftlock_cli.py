@@ -111,7 +111,11 @@ def main():
             if not result:
                 console.print("[bold yellow]Run <B> first.[/bold yellow]")
             else:
-                md_file, json_file = write_report(result)
+                custom_dir = Prompt.ask(
+                    "[bold #a3e635]Save folder (Enter for default 'reports')[/bold #a3e635]",
+                    default="reports",
+                )
+                md_file, json_file = write_report(result, out_dir=custom_dir)
                 last_md_path = md_file
                 with open(md_file, "r", encoding="utf-8") as f:
                     last_md_text = f.read()

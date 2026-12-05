@@ -2,11 +2,12 @@
 import os
 from datetime import datetime, timezone
 
-def write_report(result: dict) -> tuple[str, str]:
-    os.makedirs("reports", exist_ok=True)
+def write_report(result: dict, out_dir: str = "reports") -> tuple[str, str]:
+    target_dir = out_dir.strip().strip('"').strip("'") or "reports"
+    os.makedirs(target_dir, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    md_path = os.path.join("reports", f"driftlock_report_{stamp}.md")
-    json_path = os.path.join("reports", f"driftlock_report_{stamp}.json")
+    md_path = os.path.join(target_dir, f"driftlock_report_{stamp}.md")
+    json_path = os.path.join(target_dir, f"driftlock_report_{stamp}.json")
 
     with open(json_path, "w", encoding="utf-8") as jf:
         json.dump(result, jf, indent=2)
