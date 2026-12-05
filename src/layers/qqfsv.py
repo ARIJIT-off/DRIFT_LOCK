@@ -7,6 +7,61 @@ sequence/anomaly scoring), and exact per-state counters.
 
 from collections import deque
 import numpy as np
+import torch
+import torch.nn as nn
+
+
+class LSTMSequenceDetector(nn.Module):
+    """PyTorch LSTM sequence classifier for detecting feedback-loop poisoning."""
+
+    def __init__(self, input_dim: int = 47, hidden_dim: int = 32):
+        super().__init__()
+        self.lstm = nn.LSTM(input_dim, hidden_dim, batch_first=True)
+        self.head = nn.Linear(hidden_dim, 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out, _ = self.lstm(x)
+        return torch.sigmoid(self.head(out[:, -1, :])).squeeze(-1)
+
+
+def train_lstm_detector(
+    sequences: np.ndarray,
+    labels: np.ndarray,
+    epochs: int = 10,
+    lr: float = 1e-3,
+    seed: int = 42,
+) -> tuple[LSTMSequenceDetector, dict]:
+    """Train LSTM on a strict 60/20/20 train/val/test split to prevent leakage."""
+    torch.manual_seed(seed)
+    n = len(sequences)
+    idx = np.random.default_rng(seed).permutation(n)
+    n_train, n_val = int(0.6 * n), int(0.2 * n)
+    tr_idx, val_idx, te_idx = idx[:n_train], idx[n_train : n_train + n_val], idx[n_train + n_val :]
+
+    x_tr = torch.tensor(sequences[tr_idx], dtype=torch.float32)
+    y_tr = torch.tensor(labels[tr_idx], dtype=torch.float32)
+    x_val = torch.tensor(sequences[val_idx], dtype=torch.float32)
+    y_val = torch.tensor(labels[val_idx], dtype=torch.float32)
+    x_te = torch.tensor(sequences[te_idx], dtype=torch.float32)
+    y_te = torch.tensor(labels[te_idx], dtype=torch.float32)
+
+    model = LSTMSequenceDetector(input_dim=sequences.shape[-1])
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    loss_fn = nn.BCELoss()
+
+    model.train()
+    for _ in range(epochs):
+        opt.zero_grad()
+        loss = loss_fn(model(x_tr), y_tr)
+        loss.backward()
+        opt.step()
+
+    model.eval()
+    with torch.no_grad():
+        val_acc = float(((model(x_val) >= 0.5).float() == y_val).float().mean())
+        test_acc = float(((model(x_te) >= 0.5).float() == y_te).float().mean())
+
+    return model, {"val_acc": round(val_acc * 100, 2), "test_acc": round(test_acc * 100, 2)}
 
 
 def validate_signal(response_time_ms: float, reachable: bool, quarantine_sec: int = 90) -> dict:

@@ -73,6 +73,54 @@ class SLEEEngine:
         self.explanations.append(record)
         return record
 
+    def explain_with_shap_or_lime(
+        self,
+        action_id: str,
+        x_sample: np.ndarray,
+        background: np.ndarray,
+        predict_fn,
+        method: str = "shap",
+    ) -> dict:
+        """Compute real SHAP (KernelExplainer) or LIME (LimeTabularExplainer) attributions."""
+        t0 = time.perf_counter()
+        if method == "lime":
+            from lime.lime_tabular import LimeTabularExplainer
+
+            explainer = LimeTabularExplainer(background, mode="classification", verbose=False)
+            exp = explainer.explain_instance(x_sample, predict_fn, num_features=5, num_samples=100)
+            attr = np.zeros(len(x_sample), dtype=float)
+            for feat_idx, weight in exp.as_map()[1]:
+                attr[feat_idx] = abs(weight)
+        else:
+            import shap
+
+            explainer = shap.KernelExplainer(predict_fn, background[:20])
+            vals = explainer.shap_values(x_sample.reshape(1, -1), nsamples=50, silent=True)
+            arr = vals[1] if isinstance(vals, list) else vals
+            attr = np.abs(np.asarray(arr).reshape(-1))
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        self.latencies_ms.append(elapsed_ms)
+        total = float(np.sum(attr))
+        norm_attr = attr / total if total > 1e-12 else np.zeros_like(attr)
+
+        reasoning_drift = False
+        if self.reference_importance is None:
+            self.reference_importance = norm_attr.copy()
+        else:
+            reasoning_drift = float(np.sum(np.abs(norm_attr - self.reference_importance))) > self.drift_threshold
+
+        record = {
+            "action_id": action_id,
+            "method": method,
+            "top_features": np.argsort(norm_attr)[::-1][:5].tolist(),
+            "latency_ms": round(elapsed_ms, 4),
+            "reasoning_drift": reasoning_drift,
+            "alert": "REASONING-DRIFT" if reasoning_drift else None,
+        }
+        self.explanations.append(record)
+        return record
+
     def latency_summary(self) -> dict:
         """Return median and p95 explanation latency in milliseconds."""
         if not self.latencies_ms:
