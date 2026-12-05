@@ -1,21 +1,22 @@
-﻿import json
-import os
+﻿import os
 from datetime import datetime, timezone
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
-def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[str]:
-    """Generate the 3 URL-specific PNG charts in report_dir with the target URL in every title."""
+def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[tuple[str, str]]:
+    """Generate the 3 URL-specific PNG charts and return (filename, explanation) pairs."""
     url = result["target_url"]
     slee = result["layers"]["SLEE"]
-    chart_files: list[str] = []
+    present_cnt = len(slee["present_headers"])
+    missing_cnt = len(slee["missing_headers"])
+    total_cnt = present_cnt + missing_cnt
+    lat_ms = float(result["latency_ms"])
+    charts: list[tuple[str, str]] = []
 
     # 1. 5-Layer Target Check Score
     c1 = f"1_five_layer_scores_{stamp}.png"
-    present_cnt = len(slee["present_headers"])
-    total_cnt = present_cnt + len(slee["missing_headers"])
     l_names = ["IBSM", "PIASL", "QQFSV", "SLEE", "CARS"]
     l_scores = [
         5.0 if result["layers"]["IBSM"].get("sha256") else 0.0,
@@ -33,7 +34,12 @@ def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[str]:
     plt.tight_layout()
     plt.savefig(os.path.join(report_dir, c1), dpi=200)
     plt.close(fig)
-    chart_files.append(c1)
+    charts.append((
+        c1,
+        f"Shows how `{url}` scored across the 5 DRIFTLOCK layers: IBSM (`{l_scores[0]}/5`), "
+        f"PIASL (`{l_scores[1]}/5`), QQFSV (`{l_scores[2]}/5`), SLEE (`{l_scores[3]}/5` based on "
+        f"{present_cnt}/{total_cnt} core security headers), and CARS (`{l_scores[4]}/5`)."
+    ))
 
     # 2. Per-Header Security Breakdown
     c2 = f"2_security_headers_{stamp}.png"
@@ -57,12 +63,17 @@ def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[str]:
     plt.tight_layout()
     plt.savefig(os.path.join(report_dir, c2), dpi=200)
     plt.close(fig)
-    chart_files.append(c2)
+    charts.append((
+        c2,
+        f"For `{url}`, **{present_cnt}** of 5 core HTTP security headers are present "
+        f"({', '.join(slee['present_headers']) or 'None'}) and **{missing_cnt}** are missing "
+        f"({', '.join(slee['missing_headers']) or 'None'}). Missing headers indicate potential "
+        "hardening gaps (e.g., clickjacking, MIME-sniffing, or XSS exposure)."
+    ))
 
     # 3. Latency & Operational Overhead
     c3 = f"3_latency_overhead_{stamp}.png"
     fig, ax = plt.subplots(figsize=(7.0, 3.8), dpi=200)
-    lat_ms = float(result["latency_ms"])
     bars = ax.bar(["Observed Target\nLatency (ms)", "QQFSV Plausibility\nLimit (ms)"], [lat_ms, 15000.0], color=["#2563eb", "#64748b"])
     ax.set_title(f"3. Response Latency vs. QQFSV Limit | Target: {url}", fontsize=10)
     ax.set_yscale("log")
@@ -71,9 +82,14 @@ def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[str]:
     plt.tight_layout()
     plt.savefig(os.path.join(report_dir, c3), dpi=200)
     plt.close(fig)
-    chart_files.append(c3)
+    verdict = "within normal plausibility bounds" if result["layers"]["QQFSV"].get("admitted") else "flagged/quarantined"
+    charts.append((
+        c3,
+        f"`{url}` responded in **{lat_ms:.2f} ms** (HTTP {result['status_code']}, {result['transport']}), "
+        f"which is **{verdict}** compared to QQFSV's 15,000 ms temporal plausibility limit."
+    ))
 
-    return chart_files
+    return charts
 
 
 def write_report(result: dict, out_dir: str = "reports") -> tuple[str, str]:
@@ -82,38 +98,38 @@ def write_report(result: dict, out_dir: str = "reports") -> tuple[str, str]:
     os.makedirs(target_dir, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     md_path = os.path.join(target_dir, f"driftlock_report_{stamp}.md")
-    json_path = os.path.join(target_dir, f"driftlock_report_{stamp}.json")
 
-    chart_files = _write_url_charts(result, target_dir, stamp)
-
-    with open(json_path, "w", encoding="utf-8") as jf:
-        json.dump(result, jf, indent=2)
+    charts = _write_url_charts(result, target_dir, stamp)
 
     slee = result["layers"]["SLEE"]
     ibsm = result["layers"]["IBSM"]
     lines = [
-        "# DRIFTLOCK Investigation Report",
+        "# DRIFTLOCK Website Investigation Report",
         "",
-        f"- **Timestamp (UTC):** {result['timestamp_utc']}",
-        f"- **Target URL:** {result['target_url']}",
-        f"- **Reachable:** {result['reachable']} (Status: {result['status_code']}, {result['transport']})",
-        f"- **Latency:** {result['latency_ms']} ms",
-        f"- **IBSM SHA-256:** `{ibsm['sha256']}`",
-        f"- **Present Headers:** {', '.join(slee['present_headers']) or 'None'}",
-        f"- **Missing Headers:** {', '.join(slee['missing_headers']) or 'None'}",
+        f"**Tested URL:** {result['target_url']}",
+        f"**Timestamp (UTC):** {result['timestamp_utc']}",
+        f"**Reachable:** {result['reachable']} (HTTP {result['status_code']}, {result['transport']})",
+        f"**Response Latency:** {result['latency_ms']} ms",
+        f"**IBSM Snapshot SHA-256:** `{ibsm['sha256']}`",
         "",
-        "## 5-Layer Overlay Summary",
+        "## 5-Layer DRIFTLOCK Overlay Summary",
     ]
     for name, info in result["layers"].items():
         lines.append(f"- **{name}:** {info['status']}")
 
-    lines.extend(["", "## Visual Summary (3 URL-Specific Charts)"])
-    for cf in chart_files:
-        lines.append(f"![{cf}]({cf})")
+    lines.extend(["", "## Visual Analysis (URL-Specific Graphs)"])
+    for idx, (fname, explanation) in enumerate(charts, start=1):
+        lines.extend([
+            "",
+            f"### Graph {idx}: `{fname}`",
+            f"![{fname}]({fname})",
+            "",
+            f"**What this means for `{result['target_url']}`:** {explanation}",
+        ])
 
     lines.extend(["", "## Scope Note", result["scope_note"]])
 
     with open(md_path, "w", encoding="utf-8") as mf:
         mf.write("\n".join(lines) + "\n")
 
-    return md_path, json_path
+    return md_path, ""
