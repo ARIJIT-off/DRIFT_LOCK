@@ -7,7 +7,7 @@ import numpy as np
 from scipy.stats import ks_2samp
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
-from src.simulation.adversary import SBDAConfig, generate_telemetry_batch, update_baseline
+from src.simulation.adversary import SBDAConfig, generate_telemetry_batch, load_real_dataset_batches, update_baseline
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,7 @@ class SimConfig:
     rollback_threshold: float = 0.58
     decision_threshold: float = 0.72
     quarantine_z_limit: float = 2.2
+    dataset_path: str | None = None
     sbda: SBDAConfig = field(default_factory=SBDAConfig)
 
 
@@ -125,11 +126,19 @@ def run_single_seed(seed: int, cfg: SimConfig, mode: str = "driftlock") -> dict:
 
     use_piasl = mode in {"driftlock", "auth_no_quarantine"}
     use_full_driftlock = mode == "driftlock"
+    real_batches = (
+        load_real_dataset_batches(cfg.dataset_path, cfg.endpoints, cfg.n_metrics)
+        if cfg.dataset_path
+        else None
+    )
 
     for h in range(cfg.hours):
-        x, y_true, is_poison = generate_telemetry_batch(
-            rng, h, cfg.endpoints, cfg.n_metrics, cfg.sbda
-        )
+        if real_batches is not None:
+            x, y_true, is_poison = real_batches[h % len(real_batches)]
+        else:
+            x, y_true, is_poison = generate_telemetry_batch(
+                rng, h, cfg.endpoints, cfg.n_metrics, cfg.sbda
+            )
 
         # Layer 2 (PIASL): Ed25519 inter-agent summary packet verification
         if use_piasl:
