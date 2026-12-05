@@ -8,11 +8,12 @@ import pandas as pd
 
 
 def _load_sim_data() -> tuple[pd.DataFrame | None, dict | None]:
-    df = pd.read_csv("logs/per_run_metrics.csv") if os.path.exists("logs/per_run_metrics.csv") else None
-    summary = None
-    if os.path.exists("logs/summary_30runs.json"):
-        with open("logs/summary_30runs.json", "r", encoding="utf-8") as f:
-            summary = json.load(f)
+    if not os.path.exists("logs/per_run_metrics.csv") or not os.path.exists("logs/summary_30runs.json"):
+        from src.simulation.run_experiment import run_all
+        run_all()
+    df = pd.read_csv("logs/per_run_metrics.csv")
+    with open("logs/summary_30runs.json", "r", encoding="utf-8") as f:
+        summary = json.load(f)
     return df, summary
 
 
