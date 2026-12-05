@@ -22,9 +22,9 @@ class SimConfig:
     checkpoint_every_h: int = 6
     snapshot_every_h: int = 48
     ewma_lambda: float = 0.25
-    stream_alert_threshold: float = 0.42
+    stream_alert_threshold: float = 0.15
     rollback_threshold: float = 0.58
-    decision_threshold: float = 0.72
+    decision_threshold: float = 1.35
     quarantine_z_limit: float = 2.2
     dataset_path: str | None = None
     sbda: SBDAConfig = field(default_factory=SBDAConfig)
@@ -131,6 +131,13 @@ def run_single_seed(seed: int, cfg: SimConfig, mode: str = "driftlock") -> dict:
         if cfg.dataset_path
         else None
     )
+    clf = None
+    if real_batches is not None:
+        from sklearn.linear_model import LogisticRegression
+        x_init = np.vstack([b[0] for b in real_batches[:4]])
+        y_init = np.concatenate([b[1] for b in real_batches[:4]])
+        if len(np.unique(y_init)) > 1:
+            clf = LogisticRegression(max_iter=300, random_state=seed).fit(x_init, y_init)
 
     for h in range(cfg.hours):
         if real_batches is not None:
@@ -172,8 +179,14 @@ def run_single_seed(seed: int, cfg: SimConfig, mode: str = "driftlock") -> dict:
                 detections_h.append(float(h))
 
         # Endpoint-level classification
-        k = cfg.sbda.target_features
-        y_pred = (np.abs(x[:, :k] - baseline[:k]).mean(axis=1) > cfg.decision_threshold).astype(int)
+        if clf is not None:
+            drift_penalty = float(np.linalg.norm(baseline)) if not use_full_driftlock else 0.0
+            scores = clf.decision_function(x) - (0.35 * drift_penalty)
+            y_pred = (scores > 0.0).astype(int)
+        else:
+            k = cfg.sbda.target_features
+            l2_dist = np.linalg.norm(x[:, :k] - baseline[:k], axis=1) / np.sqrt(k)
+            y_pred = (l2_dist > cfg.decision_threshold).astype(int)
 
         if use_full_driftlock and stream_score > cfg.stream_alert_threshold and not detections_h:
             detections_h.append(float(h))

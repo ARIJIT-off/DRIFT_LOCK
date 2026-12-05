@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 
 
 def main() -> None:
-    os.makedirs("charts", exist_ok=True)
+    os.makedirs("graphical results", exist_ok=True)
     df = pd.read_csv("logs/per_run_metrics.csv")
     with open("logs/summary_30runs.json", "r", encoding="utf-8") as f:
         summary = json.load(f)
@@ -46,7 +46,7 @@ def main() -> None:
     ax.grid(True, linestyle="--", alpha=0.35)
     ax.legend(loc="best", frameon=True)
     plt.tight_layout()
-    plt.savefig("charts/fig1_accuracy_168h_400dpi.png", dpi=400)
+    plt.savefig("graphical results/fig1_accuracy_168h_400dpi.png", dpi=400)
     plt.close(fig)
 
     # 2. Multi-Panel Summary from logs/summary_30runs.json
@@ -79,9 +79,9 @@ def main() -> None:
 
     fig.suptitle("DRIFTLOCK 30-Run Simulation Summary (from logs/summary_30runs.json)", y=1.02)
     plt.tight_layout()
-    plt.savefig("charts/fig2_table5_1_summary_400dpi.png", dpi=400, bbox_inches="tight")
+    plt.savefig("graphical results/fig2_table5_1_summary_400dpi.png", dpi=400, bbox_inches="tight")
     plt.close(fig)
-    print("Real-data charts saved to charts/")
+    print("Real-data charts saved to graphical results/")
 
 
 if __name__ == "__main__":
