@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $RepoUrl = "https://github.com/ARIJIT-off/DRIFT_LOCK.git"
 $InstallDir = "$HOME\DRIFTLOCK"
 
