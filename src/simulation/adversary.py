@@ -62,6 +62,7 @@ def load_real_dataset_batches(
     y_all = (df[label_col].astype(str).str.upper() != "BENIGN").astype(int).to_numpy()
     num_df = df.drop(columns=[label_col], errors="ignore").select_dtypes(include=[np.number]).fillna(0.0)
     x_all = num_df.iloc[:, :n_metrics].to_numpy(dtype=float)
+    x_all = np.nan_to_num(x_all, nan=0.0, posinf=0.0, neginf=0.0)
     if x_all.shape[1] < n_metrics:
         x_all = np.pad(x_all, ((0, 0), (0, n_metrics - x_all.shape[1])))
     x_all = (x_all - x_all.mean(axis=0)) / (x_all.std(axis=0) + 1e-8)

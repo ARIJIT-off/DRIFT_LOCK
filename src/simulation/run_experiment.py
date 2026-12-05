@@ -11,10 +11,13 @@ def run_all(
     runs: int = 30,
     start_seed: int = 100,
     out_dir: str = "logs",
+    dataset_path: str | None = None,
 ) -> dict:
     """Execute 30-seed simulation for DRIFTLOCK and generic comparator baselines."""
     os.makedirs(out_dir, exist_ok=True)
-    cfg = SimConfig()
+    if dataset_path is None and os.path.exists("data/cic_ids2017_sample.csv"):
+        dataset_path = "data/cic_ids2017_sample.csv"
+    cfg = SimConfig(dataset_path=dataset_path)
     modes = ["driftlock", "unprotected_adaptive", "auth_no_quarantine"]
 
     rows = [
