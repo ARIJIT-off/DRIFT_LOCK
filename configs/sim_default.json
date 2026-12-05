@@ -1,0 +1,46 @@
+{
+  "simulation": {
+    "endpoints": 500,
+    "agents": 12,
+    "hours": 168,
+    "runs": 30,
+    "seed_start": 100,
+    "seed_end": 129,
+    "n_metrics": 47
+  },
+  "sbda_attack": {
+    "onset_hour": 12,
+    "injection_rate": 0.18,
+    "perturbation_magnitude": 0.55,
+    "target_features": 10
+  },
+  "layers": {
+    "ibsm": {
+      "snapshot_every_h": 48,
+      "windows_h": [48, 720, 2160],
+      "ks_alpha": 0.01,
+      "multiple_testing_correction": "benjamini_hochberg",
+      "ewma_lambda": 0.25,
+      "stream_alert_threshold": 0.42
+    },
+    "piasl": {
+      "algorithm": "Ed25519",
+      "max_timestamp_skew_sec": 30.0
+    },
+    "qqfsv": {
+      "quarantine_sec": 90,
+      "z_limit": 2.2,
+      "strict_z_limit": 1.6
+    },
+    "slee": {
+      "reasoning_drift_threshold": 0.35
+    },
+    "cars": {
+      "checkpoint_every_h": 6,
+      "safety_margin_h": 24,
+      "post_rollback_strict_h": 72,
+      "max_uncertainty_h": 36,
+      "rollback_threshold": 0.58
+    }
+  }
+}

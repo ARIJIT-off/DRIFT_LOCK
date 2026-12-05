@@ -1,0 +1,381 @@
+{
+  "total_metrics": 47,
+  "metrics": [
+    {
+      "id": "m_00",
+      "name": "auth_metric_1",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_01",
+      "name": "auth_metric_2",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_02",
+      "name": "auth_metric_3",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_03",
+      "name": "auth_metric_4",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_04",
+      "name": "auth_metric_5",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_05",
+      "name": "auth_metric_6",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_06",
+      "name": "auth_metric_7",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_07",
+      "name": "auth_metric_8",
+      "category": "auth",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_08",
+      "name": "network_flow_metric_1",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_09",
+      "name": "network_flow_metric_2",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_10",
+      "name": "network_flow_metric_3",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_11",
+      "name": "network_flow_metric_4",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_12",
+      "name": "network_flow_metric_5",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_13",
+      "name": "network_flow_metric_6",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_14",
+      "name": "network_flow_metric_7",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_15",
+      "name": "network_flow_metric_8",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_16",
+      "name": "network_flow_metric_9",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_17",
+      "name": "network_flow_metric_10",
+      "category": "network_flow",
+      "unit": "bytes/s",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "median_impute"
+    },
+    {
+      "id": "m_18",
+      "name": "process_exec_metric_1",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_19",
+      "name": "process_exec_metric_2",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_20",
+      "name": "process_exec_metric_3",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_21",
+      "name": "process_exec_metric_4",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_22",
+      "name": "process_exec_metric_5",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_23",
+      "name": "process_exec_metric_6",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_24",
+      "name": "process_exec_metric_7",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_25",
+      "name": "process_exec_metric_8",
+      "category": "process_exec",
+      "unit": "count/min",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_26",
+      "name": "file_io_metric_1",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_27",
+      "name": "file_io_metric_2",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_28",
+      "name": "file_io_metric_3",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_29",
+      "name": "file_io_metric_4",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_30",
+      "name": "file_io_metric_5",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_31",
+      "name": "file_io_metric_6",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_32",
+      "name": "file_io_metric_7",
+      "category": "file_io",
+      "unit": "ops/min",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "forward_fill"
+    },
+    {
+      "id": "m_33",
+      "name": "alert_confidence_metric_1",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_34",
+      "name": "alert_confidence_metric_2",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_35",
+      "name": "alert_confidence_metric_3",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_36",
+      "name": "alert_confidence_metric_4",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_37",
+      "name": "alert_confidence_metric_5",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_38",
+      "name": "alert_confidence_metric_6",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_39",
+      "name": "alert_confidence_metric_7",
+      "category": "alert_confidence",
+      "unit": "score_[0,1]",
+      "sampling_cadence": "1m",
+      "missing_value_handling": "mean_impute"
+    },
+    {
+      "id": "m_40",
+      "name": "agent_action_rate_metric_1",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_41",
+      "name": "agent_action_rate_metric_2",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_42",
+      "name": "agent_action_rate_metric_3",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_43",
+      "name": "agent_action_rate_metric_4",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_44",
+      "name": "agent_action_rate_metric_5",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_45",
+      "name": "agent_action_rate_metric_6",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    },
+    {
+      "id": "m_46",
+      "name": "agent_action_rate_metric_7",
+      "category": "agent_action_rate",
+      "unit": "actions/h",
+      "sampling_cadence": "5m",
+      "missing_value_handling": "zero_fill"
+    }
+  ]
+}
