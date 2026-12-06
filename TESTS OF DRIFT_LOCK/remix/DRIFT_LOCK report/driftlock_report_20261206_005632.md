@@ -37,6 +37,3 @@
 ![3_latency_overhead_20261206_005632.png](3_latency_overhead_20261206_005632.png)
 
 **What this means for `https://remix.run`:** `https://remix.run` responded in **8044.96 ms** (HTTP None, unknown), which is **flagged/quarantined** compared to QQFSV's 15,000 ms temporal plausibility limit. **Why this graph matters:** Abnormal response latency or timeouts can indicate DoS conditions, upstream degradation, or tampering in automated telemetry pipelines.
-
-## Scope Note
-Passive HTTP/header inspection paired with DRIFTLOCK 5-layer checks; manuscript simulation metrics are synthetic model outputs, not live guarantees.

@@ -37,6 +37,3 @@
 ![3_latency_overhead_20261206_005428.png](3_latency_overhead_20261206_005428.png)
 
 **What this means for `https://temporal.io`:** `https://temporal.io` responded in **1552.59 ms** (HTTP 200, HTTPS/TLS), which is **within normal plausibility bounds** compared to QQFSV's 15,000 ms temporal plausibility limit. **Why this graph matters:** Abnormal response latency or timeouts can indicate DoS conditions, upstream degradation, or tampering in automated telemetry pipelines.
-
-## Scope Note
-Passive HTTP/header inspection paired with DRIFTLOCK 5-layer checks; manuscript simulation metrics are synthetic model outputs, not live guarantees.

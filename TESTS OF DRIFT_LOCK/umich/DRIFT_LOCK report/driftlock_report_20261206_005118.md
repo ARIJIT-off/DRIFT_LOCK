@@ -37,6 +37,3 @@
 ![3_latency_overhead_20261206_005118.png](3_latency_overhead_20261206_005118.png)
 
 **What this means for `https://umich.edu`:** `https://umich.edu` responded in **733.11 ms** (HTTP 403, HTTPS/TLS), which is **within normal plausibility bounds** compared to QQFSV's 15,000 ms temporal plausibility limit. **Why this graph matters:** Abnormal response latency or timeouts can indicate DoS conditions, upstream degradation, or tampering in automated telemetry pipelines.
-
-## Scope Note
-Passive HTTP/header inspection paired with DRIFTLOCK 5-layer checks; manuscript simulation metrics are synthetic model outputs, not live guarantees.

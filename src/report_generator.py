@@ -141,8 +141,6 @@ def write_report(result: dict, out_dir: str = "reports") -> tuple[str, str]:
             f"**What this means for `{result['target_url']}`:** {explanation}",
         ])
 
-    lines.extend(["", "## Scope Note", result["scope_note"]])
-
     with open(md_path, "w", encoding="utf-8") as mf:
         mf.write("\n".join(lines) + "\n")
 
