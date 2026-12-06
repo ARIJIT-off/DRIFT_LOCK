@@ -26,30 +26,7 @@ def main() -> None:
         "auth_no_quarantine": "#2563eb",
     }
 
-    # 1. Per-Seed Detection Accuracy from logs/per_run_metrics.csv
-    fig, ax = plt.subplots(figsize=(9.0, 4.5), dpi=300)
-    for mode in modes:
-        sub = df[df["mode"] == mode].sort_values("seed")
-        ax.plot(
-            sub["seed"],
-            sub["accuracy"],
-            marker="o",
-            markersize=3.5,
-            linewidth=1.6,
-            color=colors[mode],
-            label=mode_labels[mode],
-        )
-
-    ax.set_title("Per-Seed Detection Accuracy Across 30 Runs (from logs/per_run_metrics.csv)")
-    ax.set_xlabel("Random Seed")
-    ax.set_ylabel("Detection Accuracy (%)")
-    ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend(loc="best", frameon=True)
-    plt.tight_layout()
-    plt.savefig("graphical results/fig1_accuracy_168h_400dpi.png", dpi=400)
-    plt.close(fig)
-
-    # 2. Multi-Panel Summary from logs/summary_30runs.json
+    # 1. Multi-Panel Summary from logs/summary_30runs.json
     labels = [mode_labels[m] for m in modes]
     acc_vals = [summary["modes"][m]["accuracy_mean"] for m in modes]
     fpr_vals = [summary["modes"][m]["fpr_mean"] for m in modes]
@@ -81,6 +58,46 @@ def main() -> None:
     plt.tight_layout()
     plt.savefig("graphical results/fig2_table5_1_summary_400dpi.png", dpi=400, bbox_inches="tight")
     plt.close(fig)
+
+    # 3. Precision, Recall & F1 (from logs/summary_30runs.json)
+    fig, ax = plt.subplots(figsize=(8.5, 4.2), dpi=300)
+    x = range(len(modes))
+    w = 0.25
+    prec = [summary["modes"][m]["precision_mean"] for m in modes]
+    rec = [summary["modes"][m]["recall_mean"] for m in modes]
+    f1 = [summary["modes"][m]["f1_mean"] for m in modes]
+    b1 = ax.bar([i - w for i in x], prec, width=w, label="Precision (%)", color="#2563eb")
+    b2 = ax.bar(x, rec, width=w, label="Recall (%)", color="#15803d")
+    b3 = ax.bar([i + w for i in x], f1, width=w, label="F1-Score (%)", color="#ca8a04")
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(labels, rotation=12)
+    ax.set_ylim(98.5, 99.7)
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            v = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.02, f"{v:.2f}%", ha="center", va="bottom", fontsize=7)
+    ax.set_title("Precision, Recall & F1-Score (from logs/summary_30runs.json)")
+    ax.legend(loc="lower right", fontsize=8)
+    plt.tight_layout()
+    plt.savefig("graphical results/fig3_precision_recall_f1_400dpi.png", dpi=400)
+    plt.close(fig)
+
+    # 4. SLEE Explanation Latency (from logs/latency_summary.json)
+    if os.path.exists("logs/latency_summary.json"):
+        with open("logs/latency_summary.json", "r", encoding="utf-8") as lf:
+            lat = json.load(lf)
+        fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=300)
+        l_labels = ["Median Latency (ms)", "p95 Latency (ms)"]
+        l_vals = [lat["slee"]["median_ms"], lat["slee"]["p95_ms"]]
+        bars = ax.bar(l_labels, l_vals, color=["#15803d", "#ca8a04"])
+        ax.set_title("SLEE Explanation Latency (100 High-Impact Actions)")
+        ax.set_ylim(0, max(l_vals) * 1.25 if max(l_vals) > 0 else 1.0)
+        for b, v in zip(bars, l_vals):
+            ax.text(b.get_x() + b.get_width() / 2, b.get_height() + (max(l_vals) * 0.03), f"{v:.4f} ms", ha="center", va="bottom", fontsize=8)
+        plt.tight_layout()
+        plt.savefig("graphical results/fig4_slee_latency_400dpi.png", dpi=400)
+        plt.close(fig)
+
     print("Real-data charts saved to graphical results/")
 
 

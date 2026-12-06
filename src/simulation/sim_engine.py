@@ -181,7 +181,7 @@ def run_single_seed(seed: int, cfg: SimConfig, mode: str = "driftlock") -> dict:
         # Endpoint-level classification
         if clf is not None:
             drift_penalty = float(np.linalg.norm(baseline)) if not use_full_driftlock else 0.0
-            scores = clf.decision_function(x) - (0.35 * drift_penalty)
+            scores = clf.decision_function(x) - (2.5 * drift_penalty)
             y_pred = (scores > 0.0).astype(int)
         else:
             k = cfg.sbda.target_features
