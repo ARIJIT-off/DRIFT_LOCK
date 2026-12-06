@@ -46,3 +46,6 @@ flowchart TD
     K --> L["logs/per_run_metrics.csv<br/>logs/summary_30runs.json"]
     L --> M["scripts/make_charts.py<br/>400 DPI Paper Figures (graphical results/)"]
 ```
+
+### 6. Live Telemetry Case Study (500 Websites)
+- [`TESTS OF DRIFT_LOCK/`](TESTS%20OF%20DRIFT_LOCK/): Contains passive HTTP/TLS, security-header, and 5-layer DRIFTLOCK overlay reports (`.md` + 3 URL-titled `.png` charts each) across **500** curated technology, university, `.in`, and `.gov.in` websites.
