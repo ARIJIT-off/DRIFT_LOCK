@@ -67,8 +67,9 @@ def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[tuple[s
         c2,
         f"For `{url}`, **{present_cnt}** of 5 core HTTP security headers are present "
         f"({', '.join(slee['present_headers']) or 'None'}) and **{missing_cnt}** are missing "
-        f"({', '.join(slee['missing_headers']) or 'None'}). Missing headers indicate potential "
-        "hardening gaps (e.g., clickjacking, MIME-sniffing, or XSS exposure)."
+        f"({', '.join(slee['missing_headers']) or 'None'}). "
+        "**Why this graph matters:** HTTP security headers are the browser's first line of defense against "
+        "clickjacking, MIME-sniffing, downgrade attacks, and XSS—showing exactly which protections are active or missing."
     ))
 
     # 3. Latency & Operational Overhead
@@ -86,7 +87,9 @@ def _write_url_charts(result: dict, report_dir: str, stamp: str) -> list[tuple[s
     charts.append((
         c3,
         f"`{url}` responded in **{lat_ms:.2f} ms** (HTTP {result['status_code']}, {result['transport']}), "
-        f"which is **{verdict}** compared to QQFSV's 15,000 ms temporal plausibility limit."
+        f"which is **{verdict}** compared to QQFSV's 15,000 ms temporal plausibility limit. "
+        "**Why this graph matters:** Abnormal response latency or timeouts can indicate DoS conditions, "
+        "upstream degradation, or tampering in automated telemetry pipelines."
     ))
 
     return charts
@@ -116,6 +119,17 @@ def write_report(result: dict, out_dir: str = "reports") -> tuple[str, str]:
     ]
     for name, info in result["layers"].items():
         lines.append(f"- **{name}:** {info['status']}")
+
+    lines.extend([
+        "",
+        "### How to Read the 0–5 Layer Scores",
+        "- **(0/5):** Check failed or could not be verified (e.g., 0/5 security headers present, or missing cryptographic/snapshot proof).",
+        "- **(1/5):** Minimal pass (e.g., 1/5 security headers present, or QQFSV flagged/quarantined the target due to timeout/unreachability).",
+        "- **(2/5):** Weak posture (2/5 core security headers present; 3 missing).",
+        "- **(3/5):** Moderate posture (3/5 core security headers present; 2 missing).",
+        "- **(4/5):** Strong posture (4/5 core security headers present; 1 missing).",
+        "- **(5/5):** Full pass (all 5/5 core security headers present, or full cryptographic/snapshot/quarantine/checkpoint verification).",
+    ])
 
     lines.extend(["", "## Visual Analysis (URL-Specific Graphs)"])
     for idx, (fname, explanation) in enumerate(charts, start=1):
